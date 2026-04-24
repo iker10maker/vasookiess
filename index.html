@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vasookie – Vaso de Galleta Comestible</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --cookie:#8B4513;--cookie-light:#C17D3C;--cookie-dark:#5C2E0A;
+  --cream:#FFF8E7;--cream-dark:#F5EDCF;--choco:#1E1209;
+  --accent:#E67E22;--accent-light:#F39C12;
+  --milk:#FFFDF5;--border:rgba(139,69,19,.15);
+  --success:#2ECC71;--error:#E74C3C;--info:#3498DB;
+  --shadow:0 4px 24px rgba(139,69,19,.12);
+  --shadow-lg:0 12px 48px rgba(139,69,19,.18);
+  --r:16px;--r-sm:10px;
+  --t:.3s cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--choco);overflow-x:hidden;}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;background:var(--choco);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;transition:opacity .6s,visibility .6s;}
+#loader.hide{opacity:0;visibility:hidden;}
+.loader-cookie{font-size:4rem;animation:spin 1.2s linear infinite;}
+.loader-text{font-family:'Playfair Display',serif;color:var(--cream);font-size:1.8rem;letter-spacing:.05em;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── CURSOR ── */
+.cursor{position:fixed;width:20px;height:20px;border:2px solid var(--cookie);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);z-index:9998;transition:transform .1s,width .2s,height .2s,background .2s;mix-blend-mode:multiply;}
+.cursor.hover{width:40px;height:40px;background:rgba(139,69,19,.1);}
+
+/* ── HEADER ── */
+header{position:fixed;top:0;left:0;right:0;z-index:500;padding:1.2rem 5%;background:rgba(255,248,231,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);transform:translateY(-100%);animation:slideDown .6s .8s forwards ease;}
+@keyframes slideDown{to{transform:translateY(0)}}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.logo{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--cookie);text-decoration:none;letter-spacing:-.02em;position:relative;}
+.logo span{color:var(--accent);}
+nav{display:flex;gap:2rem;align-items:center;}
+nav a{text-decoration:none;color:var(--choco);font-weight:500;font-size:.95rem;transition:color var(--t);position:relative;}
+nav a::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:var(--cookie);transform:scaleX(0);transition:transform var(--t);}
+nav a:hover{color:var(--cookie);}
+nav a:hover::after{transform:scaleX(1);}
+.header-actions{display:flex;align-items:center;gap:1rem;}
+.btn-auth{padding:.55rem 1.3rem;border-radius:100px;font-size:.9rem;font-weight:600;cursor:pointer;border:none;transition:all var(--t);}
+.btn-login{background:transparent;border:1.5px solid var(--cookie);color:var(--cookie);}
+.btn-login:hover{background:var(--cookie);color:white;}
+.btn-register{background:var(--cookie);color:white;}
+.btn-register:hover{background:var(--cookie-dark);transform:translateY(-2px);}
+.cart-btn{position:relative;background:var(--accent);color:white;border:none;width:44px;height:44px;border-radius:50%;font-size:1.1rem;cursor:pointer;transition:all var(--t);display:flex;align-items:center;justify-content:center;}
+.cart-btn:hover{background:var(--accent-light);transform:scale(1.1);}
+.cart-badge{position:absolute;top:-5px;right:-5px;background:var(--error);color:white;font-size:.65rem;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:pop .3s ease;}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;padding:7rem 5% 4rem;position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 50%,rgba(230,126,34,.08) 0%,transparent 70%),radial-gradient(ellipse 50% 80% at 10% 80%,rgba(139,69,19,.06) 0%,transparent 60%);pointer-events:none;}
+.floating-dots{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.dot{position:absolute;border-radius:50%;opacity:.15;animation:float linear infinite;}
+@keyframes float{0%{transform:translateY(100vh) rotate(0)}100%{transform:translateY(-20vh) rotate(720deg)}}
+.hero-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;width:100%;}
+.hero-text{opacity:0;animation:fadeUp .8s 1s forwards ease;}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;background:rgba(139,69,19,.1);color:var(--cookie);padding:.4rem 1rem;border-radius:100px;font-size:.85rem;font-weight:600;margin-bottom:1.5rem;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,6vw,5rem);font-weight:900;line-height:1.05;margin-bottom:1.5rem;color:var(--choco);}
+.hero h1 em{font-style:normal;color:var(--cookie);position:relative;}
+.hero h1 em::after{content:'';position:absolute;bottom:4px;left:0;right:0;height:4px;background:var(--accent);border-radius:2px;opacity:.6;}
+.hero-desc{font-size:1.15rem;color:#5C4033;line-height:1.7;margin-bottom:2.5rem;max-width:480px;}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-primary{padding:1rem 2.2rem;background:var(--cookie);color:white;border:none;border-radius:100px;font-size:1.05rem;font-weight:600;cursor:pointer;transition:all var(--t);display:inline-flex;align-items:center;gap:.6rem;}
+.btn-primary:hover{background:var(--cookie-dark);transform:translateY(-3px);box-shadow:0 8px 24px rgba(139,69,19,.3);}
+.btn-secondary{padding:1rem 2.2rem;background:transparent;color:var(--cookie);border:2px solid var(--cookie);border-radius:100px;font-size:1.05rem;font-weight:600;cursor:pointer;transition:all var(--t);}
+.btn-secondary:hover{background:var(--cookie);color:white;}
+.hero-stats{display:flex;gap:2rem;margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border);}
+.stat{text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--cookie);display:block;}
+.stat-label{font-size:.8rem;color:#8B6E5A;text-transform:uppercase;letter-spacing:.08em;}
+.hero-visual{opacity:0;animation:fadeUp .8s 1.2s forwards ease;position:relative;}
+.product-card{background:white;border-radius:24px;padding:2rem;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;}
+.product-card::before{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(230,126,34,.06) 0%,transparent 70%);pointer-events:none;}
+.product-card img{width:100%;border-radius:16px;display:block;transition:transform .6s ease;}
+.product-card:hover img{transform:scale(1.03);}
+.product-badge{position:absolute;top:1.5rem;left:1.5rem;background:var(--cookie);color:white;padding:.4rem 1rem;border-radius:100px;font-size:.8rem;font-weight:700;}
+.price-tag{position:absolute;bottom:1.5rem;right:1.5rem;background:white;border-radius:12px;padding:.8rem 1.2rem;box-shadow:var(--shadow);text-align:right;}
+.price-main{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--cookie);}
+.price-unit{font-size:.8rem;color:#8B6E5A;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION SHARED ── */
+section{padding:5rem 5%;}
+.section-inner{max-width:1200px;margin:0 auto;}
+.section-label{font-size:.8rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:.8rem;}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;color:var(--choco);margin-bottom:1.2rem;line-height:1.15;}
+
+/* ── FEATURES ── */
+.features-bg{background:white;}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:3rem;}
+.feature-card{background:var(--cream);border-radius:var(--r);padding:2rem;border:1px solid var(--border);transition:all var(--t);cursor:default;}
+.feature-card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:var(--cookie-light);}
+.feature-icon{width:52px;height:52px;background:rgba(139,69,19,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:1.2rem;}
+.feature-title{font-weight:700;font-size:1.05rem;margin-bottom:.5rem;color:var(--choco);}
+.feature-desc{font-size:.9rem;color:#6B5344;line-height:1.6;}
+
+/* ── PRODUCT DETAIL ── */
+.product-section{background:var(--cream);}
+.product-detail{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.images-stack{position:relative;height:500px;}
+.img-main{position:absolute;top:0;left:0;width:75%;border-radius:20px;box-shadow:var(--shadow-lg);transition:transform .4s ease;}
+.img-main:hover{transform:scale(1.02);}
+.img-secondary{position:absolute;bottom:0;right:0;width:55%;border-radius:16px;box-shadow:var(--shadow);border:4px solid white;transition:transform .4s ease;}
+.img-secondary:hover{transform:scale(1.05);}
+.product-detail-info h2{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;margin-bottom:.5rem;}
+.price-row{display:flex;align-items:baseline;gap:1rem;margin:1.5rem 0;}
+.big-price{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;color:var(--cookie);}
+.currency{font-size:1.2rem;font-weight:600;color:var(--cookie);align-self:flex-start;margin-top:.8rem;}
+.currency-label{font-size:.9rem;color:#8B6E5A;margin-left:.3rem;}
+.rating{display:flex;align-items:center;gap:.5rem;margin-bottom:1.5rem;}
+.stars{color:var(--accent-light);font-size:1.1rem;}
+.rating-count{font-size:.9rem;color:#8B6E5A;}
+.benefits-list{list-style:none;margin:1.5rem 0 2rem;display:flex;flex-direction:column;gap:.8rem;}
+.benefits-list li{display:flex;align-items:center;gap:.8rem;font-size:.95rem;}
+.check{width:22px;height:22px;background:var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:.8rem;flex-shrink:0;}
+.qty-row{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;}
+.qty-label{font-weight:600;font-size:.9rem;color:#6B5344;}
+.qty-ctrl{display:flex;align-items:center;gap:0;border:1.5px solid var(--border);border-radius:100px;overflow:hidden;}
+.qty-btn{background:none;border:none;width:38px;height:38px;cursor:pointer;font-size:1.2rem;color:var(--cookie);transition:background var(--t);display:flex;align-items:center;justify-content:center;}
+.qty-btn:hover{background:rgba(139,69,19,.08);}
+.qty-num{width:40px;text-align:center;font-weight:700;font-size:1rem;}
+.buy-row{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-add-cart{flex:1;padding:1.1rem;background:var(--accent);color:white;border:none;border-radius:100px;font-size:1rem;font-weight:700;cursor:pointer;transition:all var(--t);display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.btn-add-cart:hover{background:#d35400;transform:translateY(-2px);box-shadow:0 6px 20px rgba(230,126,34,.3);}
+.btn-buy-now{flex:1;padding:1.1rem;background:var(--cookie);color:white;border:none;border-radius:100px;font-size:1rem;font-weight:700;cursor:pointer;transition:all var(--t);}
+.btn-buy-now:hover{background:var(--cookie-dark);transform:translateY(-2px);}
+
+/* ── HOW IT WORKS ── */
+.how-bg{background:var(--choco);color:white;}
+.how-bg .section-title{color:white;}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2rem;margin-top:3rem;position:relative;}
+.steps::before{content:'';position:absolute;top:40px;left:15%;right:15%;height:2px;background:rgba(255,255,255,.1);}
+.step{text-align:center;position:relative;}
+.step-num{width:80px;height:80px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--accent-light);margin:0 auto 1.2rem;}
+.step-title{font-weight:700;margin-bottom:.5rem;font-size:1rem;}
+.step-desc{font-size:.88rem;color:rgba(255,255,255,.65);line-height:1.6;}
+
+/* ── TOAST NOTIFICATIONS ── */
+.toast-container{position:fixed;bottom:2rem;right:2rem;z-index:2000;display:flex;flex-direction:column;gap:.8rem;}
+.toast{background:var(--choco);color:white;padding:1rem 1.5rem;border-radius:var(--r);font-size:.9rem;font-weight:500;display:flex;align-items:center;gap:.8rem;min-width:260px;animation:toastIn .4s ease;box-shadow:0 8px 32px rgba(0,0,0,.2);}
+.toast.success{border-left:4px solid var(--success);}
+.toast.error{border-left:4px solid var(--error);}
+.toast.removing{animation:toastOut .3s ease forwards;}
+@keyframes toastIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(60px)}}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(30,18,9,.75);z-index:800;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;visibility:hidden;transition:all .3s ease;}
+.overlay.active{opacity:1;visibility:visible;}
+.modal{background:white;border-radius:24px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;position:relative;transform:translateY(30px) scale(.96);transition:transform .3s ease;box-shadow:0 24px 80px rgba(0,0,0,.25);}
+.overlay.active .modal{transform:none;}
+.modal-header{padding:2rem 2rem 0;display:flex;align-items:center;justify-content:space-between;}
+.modal-header h2{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;}
+.modal-close{width:36px;height:36px;border:none;background:var(--cream);border-radius:50%;cursor:pointer;font-size:1.3rem;display:flex;align-items:center;justify-content:center;transition:all var(--t);color:#888;}
+.modal-close:hover{background:#eee;color:var(--choco);}
+.modal-body{padding:1.5rem 2rem 2rem;}
+.modal-tabs{display:flex;background:var(--cream);border-radius:100px;padding:4px;margin-bottom:2rem;}
+.modal-tab{flex:1;padding:.65rem;border:none;background:none;border-radius:100px;cursor:pointer;font-size:.9rem;font-weight:600;color:#8B6E5A;transition:all var(--t);}
+.modal-tab.active{background:white;color:var(--cookie);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.form-group{margin-bottom:1.2rem;}
+.form-label{display:block;font-size:.85rem;font-weight:600;color:#5C4033;margin-bottom:.5rem;}
+.form-input{width:100%;padding:.85rem 1rem;border:1.5px solid #E8DDD0;border-radius:var(--r-sm);font-size:.95rem;font-family:'DM Sans',sans-serif;transition:border-color var(--t);background:var(--cream);}
+.form-input:focus{outline:none;border-color:var(--cookie);background:white;}
+.form-input.error{border-color:var(--error);}
+.form-error{font-size:.8rem;color:var(--error);margin-top:.3rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.btn-form{width:100%;padding:1rem;background:var(--cookie);color:white;border:none;border-radius:100px;font-size:1rem;font-weight:700;cursor:pointer;transition:all var(--t);margin-top:.5rem;}
+.btn-form:hover{background:var(--cookie-dark);transform:translateY(-2px);}
+.form-divider{text-align:center;font-size:.85rem;color:#8B6E5A;margin:1rem 0;position:relative;}
+.form-divider::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:#E8DDD0;}
+.form-divider span{background:white;padding:0 .8rem;position:relative;}
+.social-btns{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1rem;}
+.btn-social{padding:.85rem;border:1.5px solid #E8DDD0;border-radius:var(--r-sm);background:white;cursor:pointer;font-size:.9rem;font-weight:500;transition:all var(--t);display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.btn-social:hover{border-color:var(--cookie);background:var(--cream);}
+.form-link{color:var(--cookie);text-decoration:none;font-weight:600;}
+.form-link:hover{text-decoration:underline;}
+
+/* ── CART MODAL ── */
+.cart-modal{max-width:680px;}
+.cart-empty{text-align:center;padding:3rem;color:#8B6E5A;}
+.cart-items{display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem;}
+.cart-item{display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--cream);border-radius:var(--r-sm);border:1px solid var(--border);}
+.cart-item-img{width:70px;height:70px;object-fit:cover;border-radius:10px;}
+.cart-item-info{flex:1;}
+.cart-item-name{font-weight:600;font-size:.95rem;}
+.cart-item-price{color:var(--cookie);font-weight:700;margin-top:.2rem;}
+.cart-item-qty{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;}
+.cart-item-qty button{width:26px;height:26px;border:1px solid var(--border);background:white;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;color:var(--cookie);transition:all var(--t);}
+.cart-item-qty button:hover{background:var(--cookie);color:white;border-color:var(--cookie);}
+.cart-item-qty span{font-weight:700;font-size:.9rem;min-width:24px;text-align:center;}
+.cart-remove{background:none;border:none;cursor:pointer;color:#ccc;font-size:1.2rem;padding:.3rem;transition:color var(--t);}
+.cart-remove:hover{color:var(--error);}
+.cart-summary{background:var(--cream);border-radius:var(--r);padding:1.2rem;margin-bottom:1.5rem;border:1px solid var(--border);}
+.summary-row{display:flex;justify-content:space-between;margin-bottom:.5rem;font-size:.9rem;color:#6B5344;}
+.summary-total{display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;color:var(--choco);border-top:1px solid var(--border);padding-top:.8rem;margin-top:.8rem;}
+
+/* ── CHECKOUT ── */
+.checkout-steps{display:flex;gap:0;margin-bottom:2rem;background:var(--cream);border-radius:100px;padding:4px;overflow:hidden;}
+.cs{flex:1;text-align:center;padding:.65rem .5rem;border:none;background:none;border-radius:100px;font-size:.8rem;font-weight:600;color:#8B6E5A;cursor:pointer;transition:all var(--t);}
+.cs.active{background:white;color:var(--cookie);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.cs.done{color:var(--success);}
+.checkout-pane{display:none;}
+.checkout-pane.active{display:block;}
+.payment-methods{display:flex;flex-direction:column;gap:.8rem;margin-bottom:1.5rem;}
+.payment-opt{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;border:1.5px solid #E8DDD0;border-radius:var(--r-sm);cursor:pointer;transition:all var(--t);}
+.payment-opt:hover{border-color:var(--cookie);background:rgba(139,69,19,.03);}
+.payment-opt.selected{border-color:var(--cookie);background:rgba(139,69,19,.05);}
+.payment-opt input{accent-color:var(--cookie);width:18px;height:18px;}
+.payment-opt-icon{font-size:1.4rem;}
+.payment-opt-info{flex:1;}
+.payment-opt-name{font-weight:600;font-size:.95rem;}
+.payment-opt-desc{font-size:.8rem;color:#8B6E5A;}
+.card-fields{margin-top:1rem;padding:1rem;background:var(--cream);border-radius:var(--r-sm);animation:fadeUp .3s ease;}
+.secure-badge{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:#6B5344;margin-top:1rem;}
+.order-confirm{text-align:center;padding:2rem 0;}
+.confirm-icon{font-size:4rem;margin-bottom:1rem;}
+.confirm-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--choco);margin-bottom:.8rem;}
+.confirm-desc{color:#6B5344;font-size:.95rem;line-height:1.6;margin-bottom:1.5rem;}
+.order-details{background:var(--cream);border-radius:var(--r);padding:1.2rem;text-align:left;border:1px solid var(--border);}
+.order-detail-row{display:flex;justify-content:space-between;font-size:.9rem;padding:.4rem 0;}
+.order-detail-row:last-child{font-weight:700;border-top:1px solid var(--border);margin-top:.5rem;padding-top:.8rem;}
+
+/* ── USER MENU ── */
+.user-btn{position:relative;}
+.user-avatar{width:38px;height:38px;background:var(--cookie);border-radius:50%;color:white;font-weight:700;border:none;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:all var(--t);}
+.user-avatar:hover{background:var(--cookie-dark);}
+.user-dropdown{position:absolute;top:calc(100% + .8rem);right:0;background:white;border-radius:var(--r);padding:.5rem;min-width:180px;box-shadow:var(--shadow-lg);border:1px solid var(--border);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .2s ease;}
+.user-btn:hover .user-dropdown{opacity:1;visibility:visible;transform:none;}
+.user-dd-item{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-radius:var(--r-sm);cursor:pointer;font-size:.9rem;color:var(--choco);transition:background var(--t);}
+.user-dd-item:hover{background:var(--cream);}
+.user-dd-item.danger{color:var(--error);}
+
+/* ── ABOUT ── */
+.about-bg{background:linear-gradient(135deg,var(--choco) 0%,#2C1A0A 100%);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.about-text .section-title{color:white;}
+.about-text p{color:rgba(255,255,255,.75);line-height:1.8;margin-bottom:1.2rem;}
+.about-text h3{color:var(--accent-light);font-weight:600;margin:1.5rem 0 .5rem;}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.about-stat-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:1.5rem;text-align:center;}
+.about-stat-num{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:700;color:var(--accent-light);display:block;}
+.about-stat-label{font-size:.85rem;color:rgba(255,255,255,.6);margin-top:.3rem;}
+
+/* ── FOOTER ── */
+footer{background:var(--choco);color:rgba(255,255,255,.7);padding:2.5rem 5%;text-align:center;}
+footer a{color:var(--accent-light);text-decoration:none;}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:white;margin-bottom:.5rem;}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:none;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hero-inner,.product-detail,.about-grid{grid-template-columns:1fr;}
+  .images-stack{height:300px;}
+  .img-main{width:80%;position:relative;}
+  .img-secondary{position:absolute;bottom:-20px;right:0;width:50%;}
+  .steps::before{display:none;}
+  nav{display:none;}
+}
+@media(max-width:600px){
+  .hero h1{font-size:2.4rem;}
+  .form-row{grid-template-columns:1fr;}
+  .social-btns{grid-template-columns:1fr;}
+  .buy-row{flex-direction:column;}
+  .about-stats{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-cookie">🍪</div>
+  <div class="loader-text">Vasookie</div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="header-inner">
+    <a href="#" class="logo">Vaso<span>ookie</span></a>
+    <nav>
+      <a href="#inicio">Inicio</a>
+      <a href="#producto">Producto</a>
+      <a href="#como">¿Cómo?</a>
+      <a href="#nosotros">Nosotros</a>
+    </nav>
+    <div class="header-actions" id="headerActions">
+      <button class="btn-auth btn-login" id="btnLoginHeader">Iniciar sesión</button>
+      <button class="btn-auth btn-register" id="btnRegisterHeader">Crear cuenta</button>
+      <button class="cart-btn" id="cartBtn" title="Carrito">🛒<span class="cart-badge" id="cartBadge" style="display:none">0</span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ──────────────── HERO ──────────────── -->
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="floating-dots" id="floatingDots"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="eyebrow">🇲🇽 Hecho en México</div>
+      <h1>El vaso que te <em>puedes comer</em></h1>
+      <p class="hero-desc">Vasookie es el vaso 100% comestible de galleta chocolate chip. Sirve tu café, leche o helado favorito… ¡y devórate el vaso al final! Cero desperdicio, máximo sabor.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" id="heroOrderBtn">Ordenar ahora →</button>
+        <button class="btn-secondary" onclick="document.getElementById('como').scrollIntoView({behavior:'smooth'})">¿Cómo funciona?</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num" data-count="500">0</span><span class="stat-label">Vasookies vendidos</span></div>
+        <div class="stat"><span class="stat-num" data-count="98">0</span><span class="stat-label">% satisfacción</span></div>
+        <div class="stat"><span class="stat-num" data-count="10">0</span><span class="stat-label">% a refugios</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="product-card">
+        <span class="product-badge">🔥 Nuevo</span>
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwxTUNSK1Z4v3UOlkUqf8x8QTbTcNO1uDggw&s" alt="Vasookie Galleta Chocolate Chip"/>
+        <div class="price-tag">
+          <div class="price-main">$89</div>
+          <div class="price-unit">MXN c/u</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── FEATURES ──────────────── -->
+<section class="features-bg" id="features">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">¿Por qué Vasookie?</div>
+      <h2 class="section-title">Una experiencia diferente<br>en cada sorbo</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">🍪</div>
+        <div class="feature-title">100% comestible</div>
+        <div class="feature-desc">Cada mordida es un placer. Cero desperdicio, cero culpa. El vaso también es el postre.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🌱</div>
+        <div class="feature-title">Eco-friendly</div>
+        <div class="feature-desc">Reemplaza el plástico de un solo uso. Mismo café, mejor planeta.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🧑‍🍳</div>
+        <div class="feature-title">Artesanal</div>
+        <div class="feature-desc">Elaborado a mano con ingredientes seleccionados. Sin conservadores artificiales.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🐾</div>
+        <div class="feature-title">Causa animal</div>
+        <div class="feature-desc">El 10% de cada venta va directo a refugios de mascotas en México.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">☕</div>
+        <div class="feature-title">Resistente</div>
+        <div class="feature-desc">Aguanta leche caliente y fría varios minutos sin perder su forma crujiente.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🚀</div>
+        <div class="feature-title">Envío rápido</div>
+        <div class="feature-desc">Entrega en 24-48 hrs en Monterrey y Área Metropolitana.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── PRODUCT DETAIL ──────────────── -->
+<section class="product-section" id="producto">
+  <div class="section-inner">
+    <div class="product-detail">
+      <div class="images-stack reveal">
+        <img class="img-main" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwxTUNSK1Z4v3UOlkUqf8x8QTbTcNO1uDggw&s" alt="Vasookie"/>
+        <img class="img-secondary" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzIjzEFBQfUo_PxaSUahgNfAUPQSx4lrLc8Q&s" alt="Vasookie con leche"/>
+      </div>
+      <div class="product-detail-info reveal">
+        <div class="section-label">Producto destacado</div>
+        <h2>Vaso de Galleta<br>Chocolate Chip</h2>
+        <div class="rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">(48 reseñas)</span>
+        </div>
+        <div class="price-row">
+          <span class="currency">$</span>
+          <span class="big-price">89</span>
+          <span class="currency-label">MXN por vaso</span>
+        </div>
+        <ul class="benefits-list">
+          <li><span class="check">✓</span> Diámetro 8cm · Altura 7cm</li>
+          <li><span class="check">✓</span> Chocolate chip auténtico</li>
+          <li><span class="check">✓</span> Resiste 5-8 min con líquido caliente</li>
+          <li><span class="check">✓</span> Sin colorantes artificiales</li>
+          <li><span class="check">✓</span> Ideal para café, matcha, latte y helado</li>
+        </ul>
+        <div class="qty-row">
+          <span class="qty-label">Cantidad:</span>
+          <div class="qty-ctrl">
+            <button class="qty-btn" id="qtyMinus">−</button>
+            <span class="qty-num" id="qtyNum">1</span>
+            <button class="qty-btn" id="qtyPlus">+</button>
+          </div>
+        </div>
+        <div class="buy-row">
+          <button class="btn-add-cart" id="addToCartBtn">🛒 Agregar al carrito</button>
+          <button class="btn-buy-now" id="buyNowBtn">Comprar ahora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── HOW IT WORKS ──────────────── -->
+<section class="how-bg" id="como">
+  <div class="section-inner">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label" style="color:var(--accent-light)">Así funciona</div>
+      <h2 class="section-title">Del horno a tu mesa<br>en 4 pasos</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <div class="step-title">Ordenas online</div>
+        <div class="step-desc">Elige tu cantidad y completa el pago de forma segura en nuestra tienda.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <div class="step-title">Lo horneamos</div>
+        <div class="step-desc">Preparamos tu Vasookie artesanalmente el mismo día del pedido.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <div class="step-title">Te lo enviamos</div>
+        <div class="step-desc">Llega a tu puerta en 24-48 hrs perfectamente empaquetado.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">4</div>
+        <div class="step-title">¡Lo disfrutas!</div>
+        <div class="step-desc">Llénalo con tu bebida favorita, bébela y cómete el vaso. 🍪</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── ABOUT ──────────────── -->
+<section class="about-bg" id="nosotros">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <div class="section-label">Sobre nosotros</div>
+        <h2 class="section-title">Una idea mexicana que<br>cambió el café</h2>
+        <p>Vasookie nació de una pregunta simple: ¿qué tal si el vaso también lo puedes comer? Somos un equipo apasionado de Nuevo León que quiere reducir el plástico de un solo uso sin renunciar al sabor.</p>
+        <h3>Nuestra misión</h3>
+        <p>Reducir la contaminación a través de nuestro vaso 100% comestible, eliminando la necesidad de envases PET en cada bebida.</p>
+        <h3>Nuestra visión</h3>
+        <p>Ser la empresa de snacks innovadores más grande de Nuevo León y expandirnos a nivel internacional, dando a conocer lo mejor de México al mundo, mientras donamos el 10% de nuestras ventas a refugios de mascotas.</p>
+      </div>
+      <div class="about-stats reveal">
+        <div class="about-stat-card">
+          <span class="about-stat-num">100%</span>
+          <div class="about-stat-label">Ingredientes naturales</div>
+        </div>
+        <div class="about-stat-card">
+          <span class="about-stat-num">10%</span>
+          <div class="about-stat-label">Donado a refugios</div>
+        </div>
+        <div class="about-stat-card">
+          <span class="about-stat-num">0</span>
+          <div class="about-stat-label">Plástico de un solo uso</div>
+        </div>
+        <div class="about-stat-card">
+          <span class="about-stat-num">🇲🇽</span>
+          <div class="about-stat-label">100% Hecho en México</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Vasookie</div>
+  <p>El vaso comestible de México · <a href="mailto:hola@vasookie.mx">hola@vasookie.mx</a></p>
+  <p style="margin-top:.5rem;font-size:.8rem">© 2025 Vasookie – Todos los derechos reservados</p>
+</footer>
+
+<!-- ═══════════════ MODALES ═══════════════ -->
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="authOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="authModalTitle">Bienvenido</h2>
+      <button class="modal-close" data-close="authOverlay">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login">Iniciar sesión</button>
+        <button class="modal-tab" data-tab="register">Crear cuenta</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="paneLogin" class="checkout-pane active">
+        <div class="social-btns">
+          <button class="btn-social" onclick="toast('Próximamente: Google','success')">🔵 Google</button>
+          <button class="btn-social" onclick="toast('Próximamente: Facebook','success')">🔷 Facebook</button>
+        </div>
+        <div class="form-divider"><span>o con correo</span></div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" class="form-input" id="loginEmail" placeholder="tu@correo.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraseña</label>
+          <input type="password" class="form-input" id="loginPass" placeholder="••••••••"/>
+        </div>
+        <p style="text-align:right;font-size:.85rem;margin-bottom:.5rem"><a href="#" class="form-link">¿Olvidaste tu contraseña?</a></p>
+        <button class="btn-form" id="btnDoLogin">Iniciar sesión</button>
+        <p style="text-align:center;font-size:.85rem;margin-top:1rem;color:#8B6E5A">¿No tienes cuenta? <a href="#" class="form-link" data-tab="register">Créala gratis</a></p>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="paneRegister" class="checkout-pane">
+        <div class="social-btns">
+          <button class="btn-social" onclick="toast('Próximamente: Google','success')">🔵 Google</button>
+          <button class="btn-social" onclick="toast('Próximamente: Facebook','success')">🔷 Facebook</button>
+        </div>
+        <div class="form-divider"><span>o con correo</span></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-input" id="regNombre" placeholder="Juan"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Apellido</label>
+            <input type="text" class="form-input" id="regApellido" placeholder="Pérez"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" class="form-input" id="regEmail" placeholder="tu@correo.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono / WhatsApp</label>
+          <input type="tel" class="form-input" id="regTel" placeholder="81 1234 5678"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraseña</label>
+          <input type="password" class="form-input" id="regPass" placeholder="Mínimo 8 caracteres"/>
+        </div>
+        <button class="btn-form" id="btnDoRegister">Crear cuenta gratis</button>
+        <p style="text-align:center;font-size:.82rem;margin-top:1rem;color:#8B6E5A">Al crear cuenta aceptas nuestros <a href="#" class="form-link">Términos y Condiciones</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART MODAL -->
+<div class="overlay" id="cartOverlay">
+  <div class="modal cart-modal">
+    <div class="modal-header">
+      <h2>Tu carrito</h2>
+      <button class="modal-close" data-close="cartOverlay">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="cartContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="overlay" id="checkoutOverlay">
+  <div class="modal cart-modal">
+    <div class="modal-header">
+      <h2>Finalizar compra</h2>
+      <button class="modal-close" data-close="checkoutOverlay">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="checkout-steps">
+        <button class="cs active" data-step="0">1. Envío</button>
+        <button class="cs" data-step="1">2. Pago</button>
+        <button class="cs" data-step="2">3. Confirmar</button>
+      </div>
+
+      <!-- STEP 0: SHIPPING -->
+      <div class="checkout-pane active" id="stepShipping">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-input" id="ckNombre" placeholder="Juan"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Apellido</label>
+            <input type="text" class="form-input" id="ckApellido" placeholder="Pérez"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email" class="form-input" id="ckEmail" placeholder="tu@correo.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono / WhatsApp</label>
+          <input type="tel" class="form-input" id="ckTel" placeholder="81 1234 5678"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Calle y número</label>
+          <input type="text" class="form-input" id="ckCalle" placeholder="Av. Principal 123"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Colonia</label>
+            <input type="text" class="form-input" id="ckColonia" placeholder="Del Valle"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Código postal</label>
+            <input type="text" class="form-input" id="ckCP" placeholder="66220"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Ciudad</label>
+            <input type="text" class="form-input" id="ckCiudad" placeholder="San Pedro Garza García"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estado</label>
+            <input type="text" class="form-input" id="ckEstado" placeholder="Nuevo León"/>
+          </div>
+        </div>
+        <button class="btn-form" onclick="nextStep(1)">Continuar al pago →</button>
+      </div>
+
+      <!-- STEP 1: PAYMENT -->
+      <div class="checkout-pane" id="stepPayment">
+        <div class="payment-methods">
+          <label class="payment-opt" onclick="selectPayment(this,'tarjeta')">
+            <input type="radio" name="pago" value="tarjeta"/>
+            <span class="payment-opt-icon">💳</span>
+            <div class="payment-opt-info">
+              <div class="payment-opt-name">Tarjeta de crédito / débito</div>
+              <div class="payment-opt-desc">Visa, Mastercard, American Express</div>
+            </div>
+          </label>
+          <label class="payment-opt" onclick="selectPayment(this,'spei')">
+            <input type="radio" name="pago" value="spei"/>
+            <span class="payment-opt-icon">🏦</span>
+            <div class="payment-opt-info">
+              <div class="payment-opt-name">Transferencia SPEI</div>
+              <div class="payment-opt-desc">Recibe CLABE al confirmar</div>
+            </div>
+          </label>
+          <label class="payment-opt" onclick="selectPayment(this,'oxxo')">
+            <input type="radio" name="pago" value="oxxo"/>
+            <span class="payment-opt-icon">🏪</span>
+            <div class="payment-opt-info">
+              <div class="payment-opt-name">Pago en OXXO</div>
+              <div class="payment-opt-desc">Referencia válida por 72 hrs</div>
+            </div>
+          </label>
+          <label class="payment-opt" onclick="selectPayment(this,'mercadopago')">
+            <input type="radio" name="pago" value="mercadopago"/>
+            <span class="payment-opt-icon">🔵</span>
+            <div class="payment-opt-info">
+              <div class="payment-opt-name">Mercado Pago</div>
+              <div class="payment-opt-desc">Meses sin intereses disponibles</div>
+            </div>
+          </label>
+        </div>
+        <div class="card-fields" id="cardFields" style="display:none">
+          <div class="form-group">
+            <label class="form-label">Número de tarjeta</label>
+            <input type="text" class="form-input" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Vencimiento</label>
+              <input type="text" class="form-input" id="cardExp" placeholder="MM/AA" maxlength="5" oninput="formatExp(this)"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">CVV</label>
+              <input type="text" class="form-input" id="cardCvv" placeholder="123" maxlength="4"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nombre en la tarjeta</label>
+            <input type="text" class="form-input" id="cardName" placeholder="JUAN PEREZ"/>
+          </div>
+        </div>
+        <div class="secure-badge">🔒 Pago 100% seguro y encriptado · SSL</div>
+        <div style="display:flex;gap:1rem;margin-top:1.5rem">
+          <button class="btn-form" style="background:var(--cream);color:var(--cookie);border:1.5px solid var(--cookie)" onclick="nextStep(0)">← Volver</button>
+          <button class="btn-form" onclick="nextStep(2)">Revisar pedido →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: CONFIRM -->
+      <div class="checkout-pane" id="stepConfirm">
+        <div id="orderSummaryPreview"></div>
+        <div style="display:flex;gap:1rem;margin-top:1.5rem">
+          <button class="btn-form" style="background:var(--cream);color:var(--cookie);border:1.5px solid var(--cookie)" onclick="nextStep(1)">← Volver</button>
+          <button class="btn-form" id="btnPlaceOrder" style="background:var(--success)">✓ Confirmar pedido</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: SUCCESS -->
+      <div class="checkout-pane" id="stepSuccess">
+        <div class="order-confirm">
+          <div class="confirm-icon">🎉</div>
+          <div class="confirm-title">¡Pedido confirmado!</div>
+          <div class="confirm-desc">Gracias por tu compra. Te contactaremos por WhatsApp en breve con los detalles y seguimiento de tu pedido.</div>
+          <div class="order-details" id="orderReceiptDetails"></div>
+          <button class="btn-form" style="margin-top:1.5rem" onclick="closeAll()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ── STATE ──
+const state = {
+  cart:[],
+  user:null,
+  currentStep:0,
+  selectedPayment:null
+};
+
+const product = {
+  id:'vasookie-01',
+  name:'Vaso de Galleta Chocolate Chip',
+  price:89,
+  img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwxTUNSK1Z4v3UOlkUqf8x8QTbTcNO1uDggw&s'
+};
+
+// ── LOADER ──
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('hide'),1200);
+});
+
+// ── CURSOR ──
+const cur=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';});
+document.addEventListener('mouseover',e=>{if(e.target.matches('button,a,.feature-card,.product-card'))cur.classList.add('hover');});
+document.addEventListener('mouseout',()=>cur.classList.remove('hover'));
+
+// ── FLOATING DOTS ──
+(function(){
+  const c=document.getElementById('floatingDots');
+  const colors=['#8B4513','#E67E22','#C17D3C','#F39C12'];
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div');
+    d.className='dot';
+    const s=Math.random()*12+4;
+    d.style.cssText=`width:${s}px;height:${s}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*-20}s;`;
+    c.appendChild(d);
+  }
+})();
+
+// ── SCROLL REVEAL ──
+const ro=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// ── COUNTER ANIMATION ──
+function animateCount(el,target){
+  let cur=0;const step=target/60;
+  const interval=setInterval(()=>{
+    cur+=step;if(cur>=target){cur=target;clearInterval(interval);}
+    el.textContent=Math.floor(cur)+(el.dataset.suffix||'');
+  },20);
+}
+const countObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      animateCount(el,parseInt(el.dataset.count));
+      countObs.unobserve(el);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>countObs.observe(el));
+
+// ── TOAST ──
+window.toast=function(msg,type='success'){
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icon=type==='success'?'✓':type==='error'?'✕':'ℹ';
+  t.innerHTML=`<span>${icon}</span> ${msg}`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),300);},3000);
+};
+
+// ── OVERLAY HELPERS ──
+function openOverlay(id){document.getElementById(id).classList.add('active');document.body.style.overflow='hidden';}
+function closeOverlay(id){document.getElementById(id).classList.remove('active');if(!document.querySelector('.overlay.active'))document.body.style.overflow='';}
+window.closeAll=function(){['authOverlay','cartOverlay','checkoutOverlay'].forEach(id=>document.getElementById(id).classList.remove('active'));document.body.style.overflow='';};
+document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeOverlay(btn.dataset.close)));
+document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov)closeOverlay(ov.id);}));
+
+// ── AUTH TABS ──
+document.querySelectorAll('.modal-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    const t=tab.dataset.tab;
+    document.querySelectorAll('.modal-tab').forEach(x=>x.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('paneLogin').style.display=t==='login'?'block':'none';
+    document.getElementById('paneRegister').style.display=t==='register'?'block':'none';
+  });
+});
+document.querySelectorAll('[data-tab]').forEach(el=>{
+  if(el.tagName==='A')el.addEventListener('click',e=>{e.preventDefault();const t=el.dataset.tab;
+    document.querySelectorAll('.modal-tab').forEach(x=>x.classList.remove('active'));
+    document.querySelector(`.modal-tab[data-tab="${t}"]`).classList.add('active');
+    document.getElementById('paneLogin').style.display=t==='login'?'block':'none';
+    document.getElementById('paneRegister').style.display=t==='register'?'block':'none';
+  });
+});
+// default state
+document.getElementById('paneLogin').style.display='block';
+document.getElementById('paneRegister').style.display='none';
+
+// ── AUTH BUTTONS ──
+['btnLoginHeader','btnRegisterHeader'].forEach(id=>{
+  document.getElementById(id)?.addEventListener('click',()=>{
+    const tab=id.includes('Login')?'login':'register';
+    document.querySelectorAll('.modal-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+    document.getElementById('paneLogin').style.display=tab==='login'?'block':'none';
+    document.getElementById('paneRegister').style.display=tab==='register'?'block':'none';
+    openOverlay('authOverlay');
+  });
+});
+
+// ── LOGIN ──
+document.getElementById('btnDoLogin').addEventListener('click',()=>{
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  if(!email||!pass){toast('Completa todos los campos','error');return;}
+  if(!email.includes('@')){toast('Correo inválido','error');return;}
+  // Simulate login
+  state.user={name:email.split('@')[0],email};
+  updateUserUI();
+  closeOverlay('authOverlay');
+  toast(`¡Bienvenido, ${state.user.name}!`,'success');
+});
+
+// ── REGISTER ──
+document.getElementById('btnDoRegister').addEventListener('click',()=>{
+  const nombre=document.getElementById('regNombre').value.trim();
+  const apellido=document.getElementById('regApellido').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const tel=document.getElementById('regTel').value.trim();
+  const pass=document.getElementById('regPass').value;
+  if(!nombre||!apellido||!email||!tel||!pass){toast('Completa todos los campos','error');return;}
+  if(!email.includes('@')){toast('Correo inválido','error');return;}
+  if(pass.length<8){toast('La contraseña debe tener al menos 8 caracteres','error');return;}
+  state.user={name:nombre,apellido,email,tel};
+  updateUserUI();
+  closeOverlay('authOverlay');
+  toast(`¡Cuenta creada! Bienvenido, ${nombre} 🎉`,'success');
+});
+
+function updateUserUI(){
+  const ha=document.getElementById('headerActions');
+  if(state.user){
+    const initials=(state.user.name[0]+(state.user.apellido?state.user.apellido[0]:state.user.name[1]||'')).toUpperCase();
+    ha.innerHTML=`
+      <div class="user-btn">
+        <button class="user-avatar">${initials}</button>
+        <div class="user-dropdown">
+          <div class="user-dd-item">👤 Mi perfil</div>
+          <div class="user-dd-item">📦 Mis pedidos</div>
+          <div class="user-dd-item danger" onclick="logout()">🚪 Cerrar sesión</div>
+        </div>
+      </div>
+      <button class="cart-btn" id="cartBtn">🛒<span class="cart-badge" id="cartBadge">${state.cart.length||'0'}</span></button>`;
+    document.getElementById('cartBtn').addEventListener('click',openCart);
+    // prefill checkout
+    if(state.user.tel)document.getElementById('ckTel').value=state.user.tel;
+    if(state.user.email)document.getElementById('ckEmail').value=state.user.email;
+    if(state.user.name)document.getElementById('ckNombre').value=state.user.name;
+    if(state.user.apellido)document.getElementById('ckApellido').value=state.user.apellido;
+  } else {
+    ha.innerHTML=`
+      <button class="btn-auth btn-login" id="btnLoginHeader">Iniciar sesión</button>
+      <button class="btn-auth btn-register" id="btnRegisterHeader">Crear cuenta</button>
+      <button class="cart-btn" id="cartBtn">🛒<span class="cart-badge" id="cartBadge">0</span></button>`;
+    document.getElementById('btnLoginHeader').addEventListener('click',()=>openOverlay('authOverlay'));
+    document.getElementById('btnRegisterHeader').addEventListener('click',()=>openOverlay('authOverlay'));
+    document.getElementById('cartBtn').addEventListener('click',openCart);
+  }
+  updateCartBadge();
+}
+
+window.logout=function(){
+  state.user=null;
+  updateUserUI();
+  toast('Sesión cerrada','success');
+};
+
+// ── CART ──
+let qty=1;
+document.getElementById('qtyMinus').addEventListener('click',()=>{if(qty>1){qty--;document.getElementById('qtyNum').textContent=qty;}});
+document.getElementById('qtyPlus').addEventListener('click',()=>{qty++;document.getElementById('qtyNum').textContent=qty;});
+
+function addToCart(n=1){
+  for(let i=0;i<n;i++)state.cart.push({...product});
+  updateCartBadge();
+  toast(`¡${n} Vasookie${n>1?'s':''} agregado${n>1?'s':''} al carrito! 🍪`,'success');
+}
+
+document.getElementById('addToCartBtn').addEventListener('click',()=>addToCart(qty));
+document.getElementById('heroOrderBtn').addEventListener('click',()=>{addToCart(1);openCart();});
+document.getElementById('buyNowBtn').addEventListener('click',()=>{addToCart(qty);openCheckout();});
+document.getElementById('cartBtn').addEventListener('click',openCart);
+
+function updateCartBadge(){
+  const b=document.getElementById('cartBadge');
+  if(!b)return;
+  const n=state.cart.length;
+  b.textContent=n;
+  b.style.display=n?'flex':'none';
+}
+
+function openCart(){renderCart();openOverlay('cartOverlay');}
+
+function renderCart(){
+  const div=document.getElementById('cartContent');
+  if(!state.cart.length){div.innerHTML='<div class="cart-empty">🍪<p style="margin-top:1rem">Tu carrito está vacío</p><button class="btn-form" style="margin-top:1rem;width:auto;padding:.7rem 1.5rem" onclick="closeOverlay(\'cartOverlay\')">Explorar productos</button></div>';return;}
+
+  // Group by product
+  const counts={};
+  state.cart.forEach(item=>{counts[item.id]=(counts[item.id]||0)+1;});
+  const unique=[...new Map(state.cart.map(i=>[i.id,i])).values()];
+
+  let html='<div class="cart-items">';
+  unique.forEach(item=>{
+    const c=counts[item.id];
+    html+=`<div class="cart-item">
+      <img class="cart-item-img" src="${item.img}" alt="${item.name}"/>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">$${item.price} MXN c/u</div>
+        <div class="cart-item-qty">
+          <button onclick="changeCartQty('${item.id}',-1)">−</button>
+          <span>${c}</span>
+          <button onclick="changeCartQty('${item.id}',1)">+</button>
+        </div>
+      </div>
+      <button class="cart-remove" onclick="removeFromCart('${item.id}')">✕</button>
+    </div>`;
+  });
+  html+='</div>';
+
+  const subtotal=state.cart.reduce((s,i)=>s+i.price,0);
+  const envio=subtotal>=150?0:45;
+  html+=`<div class="cart-summary">
+    <div class="summary-row"><span>Subtotal</span><span>$${subtotal} MXN</span></div>
+    <div class="summary-row"><span>Envío</span><span>${envio===0?'<span style="color:var(--success)">Gratis</span>':'$'+envio+' MXN'}</span></div>
+    ${envio>0?`<div style="font-size:.8rem;color:#8B6E5A;margin-top:.3rem">Envío gratis en compras de $150+</div>`:''}
+    <div class="summary-total"><span>Total</span><span>$${subtotal+envio} MXN</span></div>
+  </div>
+  <button class="btn-form" onclick="closeOverlay('cartOverlay');openCheckout()">Proceder al pago →</button>`;
+  div.innerHTML=html;
+}
+
+window.changeCartQty=function(id,delta){
+  const idx=delta>0?-1:state.cart.findLastIndex(i=>i.id===id);
+  if(delta>0) state.cart.push({...state.cart.find(i=>i.id===id)});
+  else {const i=state.cart.findLastIndex(x=>x.id===id);if(i>-1)state.cart.splice(i,1);}
+  updateCartBadge();renderCart();
+};
+window.removeFromCart=function(id){
+  state.cart=state.cart.filter(i=>i.id!==id);
+  updateCartBadge();renderCart();
+};
+
+// ── CHECKOUT ──
+window.openCheckout=function(){
+  closeOverlay('cartOverlay');
+  goToStep(0);
+  openOverlay('checkoutOverlay');
+};
+
+const CK_PANES=['stepShipping','stepPayment','stepConfirm','stepSuccess'];
+function goToStep(n){
+  state.currentStep=n;
+  CK_PANES.forEach((id,i)=>{
+    const p=document.getElementById(id);
+    if(!p)return;
+    p.style.display=i===n?'block':'none';
+  });
+  document.querySelectorAll('.cs').forEach((btn,i)=>{
+    btn.classList.toggle('active',i===n);
+    btn.classList.toggle('done',i<n);
+  });
+  if(n===2)buildOrderPreview();
+}
+
+window.nextStep=function(n){
+  if(n===1){
+    const fields=['ckNombre','ckCalle','ckTel','ckEmail'];
+    const missing=fields.some(f=>!document.getElementById(f).value.trim());
+    if(missing){toast('Completa los datos de envío','error');return;}
+  }
+  if(n===2&&!state.selectedPayment){toast('Selecciona un método de pago','error');return;}
+  goToStep(n);
+};
+
+function buildOrderPreview(){
+  const subtotal=state.cart.reduce((s,i)=>s+i.price,0);
+  const envio=subtotal>=150?0:45;
+  const total=subtotal+envio;
+  const nombre=document.getElementById('ckNombre').value+' '+document.getElementById('ckApellido').value;
+  const calle=document.getElementById('ckCalle').value;
+  const ciudad=document.getElementById('ckCiudad').value||'—';
+  const pago=state.selectedPayment||'—';
+  const labels={'tarjeta':'Tarjeta','spei':'SPEI','oxxo':'OXXO','mercadopago':'Mercado Pago'};
+  document.getElementById('orderSummaryPreview').innerHTML=`
+    <div class="order-details">
+      <div class="order-detail-row"><span>Nombre</span><span>${nombre}</span></div>
+      <div class="order-detail-row"><span>Dirección</span><span>${calle}, ${ciudad}</span></div>
+      <div class="order-detail-row"><span>Método de pago</span><span>${labels[pago]||pago}</span></div>
+      <div class="order-detail-row"><span>Subtotal</span><span>$${subtotal} MXN</span></div>
+      <div class="order-detail-row"><span>Envío</span><span>${envio===0?'Gratis':'$'+envio+' MXN'}</span></div>
+      <div class="order-detail-row"><strong>Total</strong><strong>$${total} MXN</strong></div>
+    </div>`;
+}
+
+document.getElementById('btnPlaceOrder').addEventListener('click',()=>{
+  const subtotal=state.cart.reduce((s,i)=>s+i.price,0);
+  const envio=subtotal>=150?0:45;
+  const total=subtotal+envio;
+  const orderId='VK-'+Math.random().toString(36).substr(2,8).toUpperCase();
+  const labels={'tarjeta':'Tarjeta','spei':'SPEI','oxxo':'OXXO','mercadopago':'Mercado Pago'};
+  document.getElementById('orderReceiptDetails').innerHTML=`
+    <div class="order-detail-row"><span>Número de pedido</span><span>${orderId}</span></div>
+    <div class="order-detail-row"><span>Productos</span><span>${state.cart.length} Vasookie${state.cart.length>1?'s':''}</span></div>
+    <div class="order-detail-row"><span>Método de pago</span><span>${labels[state.selectedPayment]||state.selectedPayment}</span></div>
+    <div class="order-detail-row"><strong>Total pagado</strong><strong>$${total} MXN</strong></div>`;
+  state.cart=[];
+  updateCartBadge();
+  goToStep(3);
+});
+
+// ── PAYMENT SELECTION ──
+window.selectPayment=function(label,value){
+  document.querySelectorAll('.payment-opt').forEach(el=>el.classList.remove('selected'));
+  label.classList.add('selected');
+  state.selectedPayment=value;
+  document.getElementById('cardFields').style.display=value==='tarjeta'?'block':'none';
+};
+
+// ── CARD FORMATTING ──
+window.formatCard=function(input){
+  let v=input.value.replace(/\D/g,'').substr(0,16);
+  input.value=v.match(/.{1,4}/g)?.join(' ')||v;
+};
+window.formatExp=function(input){
+  let v=input.value.replace(/\D/g,'').substr(0,4);
+  if(v.length>=2)v=v.substr(0,2)+'/'+v.substr(2);
+  input.value=v;
+};
+
+// ── CHECKOUT STEP TABS ──
+document.querySelectorAll('.cs').forEach((btn,i)=>{
+  btn.addEventListener('click',()=>{if(i<state.currentStep)goToStep(i);});
+});
+
+// init checkout panes display
+CK_PANES.forEach((id,i)=>{
+  const p=document.getElementById(id);
+  if(p)p.style.display=i===0?'block':'none';
+});
+
+// ── SMOOTH NAV ──
+document.querySelectorAll('nav a').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=document.getElementById(a.getAttribute('href').slice(1));
+    if(target)target.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
